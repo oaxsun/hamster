@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101114">
+  <title>Barcode Studio — Generador de códigos de barras</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101114;--panel:#191b1f;--panel2:#212329;--border:#30333a;--text:#f5f5f6;--muted:#a1a4ac;--accent:#8c9dff;--error:#ff868a}
+    *{box-sizing:border-box}*::selection{background:#677ad1;color:white}
+    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#24283a 0,transparent 54%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .app{max-width:1160px;padding:36px 24px 70px;margin:auto}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:57px;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700;letter-spacing:-.3px}
+    .brandmark{display:grid;place-items:center;width:35px;height:35px;background:var(--accent);border-radius:10px;color:#151722;font-size:21px;font-weight:900}
+    .top small{color:var(--muted)}
+    .intro{margin-bottom:33px}.eyebrow{letter-spacing:.17em;color:var(--accent);text-transform:uppercase;font-size:11px;font-weight:700}
+    .intro h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.055em;line-height:1.12;margin:12px 0}
+    .intro p{color:var(--muted);font-size:16px;margin:0;max-width:740px}
+    .layout{display:grid;grid-template-columns:minmax(290px,400px) minmax(0,1fr);gap:20px}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:26px}
+    .panel h2{font-size:16px;letter-spacing:-.02em;margin:0 0 24px}
+    .field{margin-bottom:21px}.field label{display:block;font-weight:600;font-size:12px;margin-bottom:9px}
+    .hint{color:var(--muted);font-weight:400}
+    .field input,.field select{display:block;width:100%;min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--border);color:var(--text);background:#111316;outline:none;transition:border-color .2s}
+    .field input:focus,.field select:focus{border-color:var(--accent)}
+    .preview-panel{display:flex;flex-direction:column}
+    .preview-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:21px;gap:10px}
+    .preview-heading h2{margin:0}
+    .live{font-size:11px;color:#d4d8e8;background:#2a2d36;padding:5px 11px;border-radius:99px}
+    .preview-stage{background:#f7f7f7;border-radius:14px;min-height:355px;display:grid;place-items:center;padding:35px 24px;overflow:auto}
+    .paper{display:flex;justify-content:center;align-items:center;max-width:100%;overflow:auto}
+    .paper svg{display:block;max-width:100%;height:auto}
+    .message{text-align:center;color:#4c5260;font-size:14px}
+    .error{font-size:13px;color:var(--error);min-height:20px;margin:15px 0 7px}
+    .meta{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
+    .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:auto;padding-top:29px}
+    .btn{border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:10px;min-height:46px;font-weight:600;font-size:13px;transition:background .2s,transform .2s}
+    .btn:hover{background:#30343b}.btn:active{transform:scale(.98)}
+    .primary{color:#121520;background:var(--accent);border-color:var(--accent)}.primary:hover{background:#a5b1ff}
+    .btn:disabled{opacity:.35;cursor:not-allowed}
+    .foot{margin-top:27px;color:#777c88;font-size:12px}.toast{position:fixed;bottom:22px;right:22px;padding:12px 16px;background:#303a32;border:1px solid #5f9073;border-radius:10px;color:#e7ffed;box-shadow:0 8px 25px #0005;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:none}
+    @media(max-width:790px){.top{margin-bottom:38px}.layout{grid-template-columns:1fr}.preview-stage{min-height:270px}.panel{padding:21px}.actions{padding-top:20px}}
+    @media(max-width:440px){.app{padding:25px 15px}.actions{grid-template-columns:1fr 1fr}.actions .btn:last-child{grid-column:span 2}.top small{display:none}}
+    @media print{body{background:white}.top,.intro,.controls,.preview-heading,.error,.meta,.actions,.foot{display:none!important}.app{padding:0;max-width:none}.layout{display:block}.panel{border:0;padding:0;background:white}.preview-stage{padding:0;min-height:0;background:white}.paper svg{max-width:none!important}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top"><div class="brand"><span class="brandmark">▥</span><span>Barcode Studio</span></div><small>HTML · CSS · JavaScript</small></header>
+    <section class="intro"><div class="eyebrow">HERRAMIENTA ONLINE</div><h1>Genera códigos de barras<br>en segundos.</h1><p>Versión simplificada para dos formatos: Entrelazado 2 de 5 (ITF) y PDF417. Solo ingresa un código numérico de 14 dígitos y presiona <strong>Actualizar</strong>.</p></section>
+    <main class="layout">
+      <section class="panel controls" aria-label="Configuración">
+        <h2>Configuración</h2>
+        <div class="field"><label for="format">Tipo de código</label><select id="format"><option value="ITF">Entrelazado 2 de 5 (ITF)</option><option value="PDF417">PDF417</option></select></div>
+        <div class="field"><label for="value">Código <span class="hint">(exactamente 14 dígitos)</span></label><input id="value" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="14" placeholder="18172141408141" value="18172141408141"><div class="hint" id="formatHint" style="margin-top:7px">Solo números. Se conserva el valor escrito al cambiar de formato.</div></div>
+        <button class="btn primary" id="generate">Actualizar</button>
+      </section>
+      <section class="panel preview-panel" aria-label="Vista previa">
+        <div class="preview-heading"><h2>Vista previa</h2><span class="live">● Manual</span></div>
+        <div class="preview-stage"><div class="paper" id="paper"><svg id="barcode" aria-label="Código de barras generado"></svg></div></div>
+        <div class="error" role="status" id="error"></div>
+        <div class="meta"><span id="formatName">Entrelazado 2 de 5 (ITF)</span><span id="dimensions">—</span></div>
+        <div class="actions"><button class="btn primary" id="downloadPNG">↓ Descargar PNG</button><button class="btn" id="downloadSVG">↓ Descargar SVG</button><button class="btn" id="print">Imprimir</button></div>
+      </section>
+    </main>
+    <div class="foot">La generación mantiene exportación sin márgenes externos. Esta versión usa configuración automática en PDF417 y una configuración fija en ITF para mantener la herramienta simple. El contenido se valida como exactamente 14 dígitos en ambos formatos.</div>
+  </div>
+  <div id="toast" class="toast">Archivo descargado</div>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.11.4/dist/bwip-js-min.js"></script>
+  <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const drafts = { ITF: '18172141408141', PDF417: '18172141408141' };
+    let activeFormat = $('format').value;
+    let valid = false;
+
+    function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+    function disable(state){for(const id of ['downloadPNG','downloadSVG','print'])$(id).disabled=state}
+    function cleanInput(value){return String(value||'').replace(/\D+/g,'').slice(0,14)}
+    function validateInput(value){return /^\d{14}$/.test(value)}
+
+    function syncDisplayedValue(){ $('value').value = drafts[$('format').value] || ''; }
+
+    function generate(){
+      const type = $('format').value;
+      const raw = cleanInput($('value').value);
+      $('value').value = raw;
+      drafts[type] = raw;
+      $('formatName').textContent = $('format').selectedOptions[0].textContent;
+      $('error').textContent = '';
+      $('dimensions').textContent = '—';
+      valid = false;
+      disable(true);
+
+      const svg = $('barcode');
+      svg.replaceChildren();
+
+      if (!validateInput(raw)) {
+        $('error').textContent = 'Ingresa exactamente 14 dígitos numéricos.';
+        return;
+      }
+      if ((type === 'PDF417' && typeof bwipjs === 'undefined') || (type === 'ITF' && typeof JsBarcode === 'undefined')) {
+        $('error').textContent = 'No se pudo cargar la librería. Comprueba tu conexión a internet.';
+        return;
+      }
+
+      try {
+        if (type === 'PDF417') {
+          const doc = new DOMParser().parseFromString(bwipjs.toSVG({
+            bcid: 'pdf417',
+            text: raw,
+            scale: 2,
+            padding: 0,
+            includetext: false,
+            barcolor: '111111',
+            backgroundcolor: 'FFFFFF'
+          }), 'image/svg+xml');
+          const generated = doc.documentElement;
+          if (generated.localName !== 'svg') throw Error('No se pudo generar PDF417.');
+          const vb = generated.getAttribute('viewBox').split(/\s+/);
+          svg.setAttribute('viewBox', generated.getAttribute('viewBox'));
+          svg.setAttribute('width', vb[2]);
+          svg.setAttribute('height', vb[3]);
+          for (const node of Array.from(generated.childNodes)) {
+            svg.appendChild(document.importNode(node, true));
+          }
+        } else {
+          svg.removeAttribute('viewBox');
+          JsBarcode(svg, raw, {
+            format: 'ITF',
+            width: 2,
+            height: 100,
+            lineColor: '#111111',
+            background: '#ffffff',
+            displayValue: false,
+            margin: 0,
+            valid: function(isValid){ if(!isValid) throw Error('No se pudo generar el código ITF.'); }
+          });
+        }
+
+        if (!svg.querySelector('rect,path')) throw Error('No se pudo generar el código.');
+        const width = svg.getAttribute('width');
+        const height = svg.getAttribute('height');
+        $('dimensions').textContent = `${width} × ${height} px`;
+        valid = true;
+        disable(false);
+      } catch(err) {
+        svg.replaceChildren();
+        $('error').textContent = err.message || 'No se pudo generar el código.';
+      }
+    }
+
+    $('format').addEventListener('change', () => {
+      drafts[activeFormat] = cleanInput($('value').value);
+      activeFormat = $('format').value;
+      syncDisplayedValue();
+      $('formatName').textContent = $('format').selectedOptions[0].textContent;
+      $('error').textContent = '';
+    });
+
+    $('value').addEventListener('input', () => {
+      const cleaned = cleanInput($('value').value);
+      $('value').value = cleaned;
+      drafts[$('format').value] = cleaned;
+    });
+
+    $('generate').addEventListener('click', generate);
+    $('value').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); generate(); }
+    });
+
+    function filename(ext){return `barcode-${$('format').value.toLowerCase()}-${($('value').value || 'codigo').slice(0,32)}.${ext}`}
+    function svgString(){const clone=$('barcode').cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');return new XMLSerializer().serializeToString(clone)}
+    function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+
+    $('downloadSVG').addEventListener('click',()=>{if(!valid)return;saveBlob(new Blob([svgString()],{type:'image/svg+xml;charset=utf-8'}),filename('svg'));toast('SVG descargado')});
+    $('downloadPNG').addEventListener('click',()=>{if(!valid)return;const source=svgString();const img=new Image();const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml;charset=utf-8'}));img.onload=()=>{const scale=3,canvas=document.createElement('canvas');canvas.width=img.width*scale;canvas.height=img.height*scale;const context=canvas.getContext('2d');context.imageSmoothingEnabled=false;context.drawImage(img,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{if(blob){saveBlob(blob,filename('png'));toast('PNG descargado')}else toast('No se pudo exportar PNG')},'image/png');URL.revokeObjectURL(url)};img.onerror=()=>{$('error').textContent='No se pudo convertir a PNG.';URL.revokeObjectURL(url)};img.src=url});
+    $('print').addEventListener('click',()=>{if(valid)window.print()});
+
+    window.addEventListener('load', () => {
+      syncDisplayedValue();
+      disable(true);
+      $('formatName').textContent = $('format').selectedOptions[0].textContent;
+    });
+  </script>
+</body>
+</html>
