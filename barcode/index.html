@@ -126,13 +126,15 @@
           if (generated.localName !== 'svg') throw Error('No se pudo generar PDF417.');
           const vb = generated.getAttribute('viewBox').split(/\s+/);
           svg.setAttribute('viewBox', generated.getAttribute('viewBox'));
-          svg.setAttribute('width', vb[2]);
+          svg.setAttribute('width', String(Math.round(Number(vb[2]) * 0.65)));
+          svg.setAttribute('preserveAspectRatio', 'none');
           svg.setAttribute('height', vb[3]);
           for (const node of Array.from(generated.childNodes)) {
             svg.appendChild(document.importNode(node, true));
           }
         } else {
           svg.removeAttribute('viewBox');
+          svg.removeAttribute('preserveAspectRatio');
           JsBarcode(svg, raw, {
             format: 'ITF',
             width: 2,
