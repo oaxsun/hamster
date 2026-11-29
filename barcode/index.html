@@ -65,7 +65,7 @@
         <div class="actions"><button class="btn primary" id="downloadPNG">↓ Descargar PNG</button><button class="btn" id="downloadSVG">↓ Descargar SVG</button><button class="btn" id="print">Imprimir</button></div>
       </section>
     </main>
-    <div class="foot">La generación mantiene exportación sin márgenes externos. Esta versión usa configuración automática en PDF417 y una configuración fija en ITF para mantener la herramienta simple. El contenido se valida como exactamente 14 dígitos en ambos formatos.</div>
+    <div class="foot">La generación mantiene exportación sin márgenes externos. Esta versión usa configuración fija en PDF417 e ITF para mantener la herramienta simple. El contenido se valida como exactamente 14 dígitos en ambos formatos.</div>
   </div>
   <div id="toast" class="toast">Archivo descargado</div>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
@@ -116,7 +116,11 @@
             padding: 0,
             includetext: false,
             barcolor: '111111',
-            backgroundcolor: 'FFFFFF'
+            backgroundcolor: 'FFFFFF',
+            rows: 5,
+            columns: 4,
+            rowmult: 3,
+            eclevel: 2
           }), 'image/svg+xml');
           const generated = doc.documentElement;
           if (generated.localName !== 'svg') throw Error('No se pudo generar PDF417.');
